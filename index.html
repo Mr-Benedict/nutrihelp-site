@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>NutriHelp — Follow the diet your nutritionist gave you</title>
+<meta name="description" content="NutriHelp turns the printed diet plan from your nutritionist into a clean daily app — scan it once, then see today's meals, your week, body trends, grocery lists and reminders. Runs on your device. No account."/>
+<meta property="og:title" content="NutriHelp"/>
+<meta property="og:description" content="Scan your nutritionist's printed plan and follow it, day by day. On-device. No account."/>
+<meta property="og:type" content="website"/>
+<link rel="icon" href="assets/app-icon.png"/>
+<link rel="apple-touch-icon" href="assets/app-icon.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"/>
+<style>
+  :root{
+    --cream:#F2EDE3; --paper:#FBF7EE; --paperAlt:#EEE8DA;
+    --ink:#1A1F1B; --inkMid:#5A5F58; --inkSoft:#8B8F85;
+    --line:rgba(26,31,27,0.10); --lineSoft:rgba(26,31,27,0.06);
+    --forest:#0D5C3F; --forestDk:#083F2B; --sage:#3F8568; --sageSoft:#BDDBC9;
+    --clay:#B9613B; --claySoft:#E8C7B5;
+    --serif:'Instrument Serif',Georgia,serif;
+    --sans:'Geist',-apple-system,system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);font-weight:400;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;line-height:1.5;}
+  a{color:inherit;}
+  img{max-width:100%;display:block;}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 28px;}
+  .mono{font-family:var(--mono);font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--inkSoft);}
+  .serif-it{font-family:var(--serif);font-style:italic;}
+
+  /* Header */
+  header.site{position:sticky;top:0;z-index:50;background:rgba(242,237,227,0.82);backdrop-filter:saturate(150%) blur(14px);border-bottom:1px solid var(--lineSoft);}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:68px;}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;}
+  .brand .mark{width:32px;height:32px;border-radius:8px;display:block;}
+  .brand .wordmark{font-family:var(--serif);font-style:italic;font-size:24px;letter-spacing:-0.5px;}
+  .brand .wordmark b{color:var(--clay);font-style:normal;}
+  .nav-links{display:flex;align-items:center;gap:30px;}
+  .nav-links a{font-size:14px;color:var(--inkMid);text-decoration:none;}
+  .nav-links a:hover{color:var(--ink);}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--sans);font-size:14px;font-weight:500;text-decoration:none;border-radius:999px;padding:11px 20px;border:1px solid transparent;cursor:pointer;transition:transform .15s ease, background .15s ease;}
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{background:var(--forest);color:var(--paper);}
+  .btn-primary:hover{background:var(--forestDk);}
+  .btn-ghost{background:transparent;border-color:var(--line);color:var(--ink);}
+  .btn-ghost:hover{background:var(--paperAlt);}
+  @media(max-width:760px){.nav-links a:not(.btn){display:none;}}
+
+  /* Hero */
+  .hero{padding:74px 0 40px;}
+  .hero-grid{display:grid;grid-template-columns:1.05fr 0.95fr;gap:56px;align-items:center;}
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;}
+  .eyebrow .dot{width:7px;height:7px;border-radius:9px;background:var(--clay);}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(46px,6.4vw,86px);line-height:0.98;letter-spacing:-1.5px;margin:18px 0 0;}
+  h1 em{font-style:italic;color:var(--forest);}
+  .lede{font-size:18px;line-height:1.62;color:var(--inkMid);max-width:33ch;margin:22px 0 0;}
+  .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px;align-items:center;}
+  .store{display:inline-flex;align-items:center;gap:11px;background:var(--ink);color:var(--paper);border-radius:13px;padding:11px 18px;text-decoration:none;transition:transform .15s ease,opacity .15s ease;}
+  .store:hover{transform:translateY(-1px);}
+  .store svg{flex:0 0 auto;}
+  .store .l1{font-family:var(--mono);font-size:9px;letter-spacing:1.4px;text-transform:uppercase;opacity:.72;line-height:1;}
+  .store .l2{font-size:16px;font-weight:500;line-height:1.15;margin-top:3px;}
+  .reassure{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;}
+  .reassure span{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--inkMid);}
+  .reassure .tick{width:15px;height:15px;color:var(--sage);}
+  @media(max-width:880px){.hero-grid{grid-template-columns:1fr;gap:36px;}.lede{max-width:46ch;}}
+
+  /* Phone */
+  .phone-stage{display:flex;justify-content:center;}
+  .phone{width:288px;flex:0 0 auto;border-radius:42px;background:#0c0f0d;padding:11px;box-shadow:0 38px 80px -28px rgba(8,63,43,.55),0 12px 30px -12px rgba(26,31,27,.30);}
+  .phone-screen{border-radius:32px;overflow:hidden;background:var(--cream);position:relative;}
+  .notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:96px;height:26px;background:#0c0f0d;border-radius:14px;z-index:5;}
+  .sbar{display:flex;justify-content:space-between;align-items:center;padding:11px 20px 4px;font-size:12px;font-weight:600;color:var(--ink);}
+  .sbar .dots{display:flex;gap:3px;align-items:center;}
+  .sbar .dots i{width:4px;height:4px;border-radius:4px;background:var(--ink);display:block;opacity:.85;}
+  .scr{padding:6px 18px 16px;}
+  .scr .top{display:flex;align-items:center;gap:9px;margin:6px 0 2px;}
+  .mono-mini{width:26px;height:26px;border-radius:7px;background:var(--forest);color:var(--paper);font-family:var(--serif);font-style:italic;display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .scr .crumb{font-family:var(--mono);font-size:8px;letter-spacing:1.2px;text-transform:uppercase;color:var(--inkSoft);}
+  .scr h2{font-family:var(--serif);font-style:italic;font-weight:400;font-size:38px;line-height:1;letter-spacing:-1px;margin:7px 0 2px;}
+  .scr .sub{font-size:11px;color:var(--inkMid);line-height:1.45;}
+  .eaten{margin-top:14px;}
+  .eaten .row{display:flex;align-items:baseline;justify-content:space-between;}
+  .eaten .big{font-family:var(--serif);font-size:30px;letter-spacing:-0.5px;}
+  .eaten .big small{font-family:var(--mono);font-size:9px;letter-spacing:1px;color:var(--inkSoft);margin-left:5px;text-transform:uppercase;}
+  .eaten .pct{font-family:var(--serif);font-style:italic;font-size:18px;color:var(--sage);}
+  .bar{height:7px;border-radius:6px;background:var(--paperAlt);display:flex;overflow:hidden;margin-top:9px;}
+  .bar i{display:block;height:100%;}
+  .legend{display:flex;gap:12px;margin-top:8px;}
+  .legend span{font-family:var(--mono);font-size:8px;letter-spacing:.6px;color:var(--inkMid);display:flex;align-items:center;gap:4px;}
+  .legend i{width:6px;height:6px;border-radius:5px;display:block;}
+  .next-label{font-family:var(--mono);font-size:8px;letter-spacing:1.4px;text-transform:uppercase;color:var(--inkSoft);margin:16px 0 7px;}
+  .meal-hero{background:var(--forest);color:var(--paper);border-radius:16px;padding:14px 15px;}
+  .meal-hero .t{font-family:var(--mono);font-size:8px;letter-spacing:1.2px;opacity:.7;text-transform:uppercase;}
+  .meal-hero h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:22px;margin:5px 0 4px;}
+  .meal-hero p{font-size:11px;line-height:1.5;opacity:.86;margin:0;}
+  .tabbar{display:flex;gap:5px;justify-content:center;margin-top:15px;}
+  .tabbar span{font-family:var(--mono);font-size:8px;letter-spacing:.8px;text-transform:uppercase;color:var(--inkSoft);padding:6px 11px;border-radius:999px;}
+  .tabbar span.on{background:var(--ink);color:var(--paper);}
+
+  /* Section scaffolding */
+  section{padding:64px 0;}
+  .sec-head{max-width:60ch;}
+  .sec-head .mono{display:block;margin-bottom:14px;}
+  .sec-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(32px,4.2vw,52px);line-height:1.02;letter-spacing:-1px;margin:0;}
+  .sec-head h2 em{font-style:italic;color:var(--forest);}
+  .sec-head p{font-size:17px;color:var(--inkMid);line-height:1.6;margin:18px 0 0;}
+
+  /* Steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:40px;}
+  .step{background:var(--paper);padding:30px 26px 34px;}
+  .step .n{font-family:var(--serif);font-style:italic;font-size:48px;color:var(--sageSoft);line-height:1;}
+  .step h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:24px;letter-spacing:-0.3px;margin:14px 0 8px;}
+  .step p{font-size:14.5px;color:var(--inkMid);line-height:1.58;margin:0;}
+  @media(max-width:760px){.steps{grid-template-columns:1fr;}}
+
+  /* Feature grid */
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:42px;}
+  .feat{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 24px 28px;display:flex;flex-direction:column;min-height:200px;}
+  .feat .ic{width:38px;height:38px;border-radius:10px;background:var(--paperAlt);display:flex;align-items:center;justify-content:center;color:var(--forest);margin-bottom:18px;}
+  .feat .ic svg{width:20px;height:20px;}
+  .feat h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:23px;letter-spacing:-0.3px;margin:0 0 8px;}
+  .feat p{font-size:14px;color:var(--inkMid);line-height:1.56;margin:0;}
+  .feat.span2{grid-column:span 2;background:var(--forest);color:var(--paper);border-color:transparent;}
+  .feat.span2 .ic{background:rgba(255,255,255,.12);color:var(--sageSoft);}
+  .feat.span2 h3{font-size:28px;}
+  .feat.span2 p{color:rgba(251,247,238,.84);font-size:15px;max-width:46ch;}
+  @media(max-width:880px){.features{grid-template-columns:1fr 1fr;}.feat.span2{grid-column:span 2;}}
+  @media(max-width:560px){.features{grid-template-columns:1fr;}.feat.span2{grid-column:span 1;}}
+
+  /* Privacy band */
+  .band{background:var(--forestDk);color:var(--paper);}
+  .band .wrap{padding:84px 28px;}
+  .band .mono{color:var(--sageSoft);}
+  .band h2{font-family:var(--serif);font-weight:400;font-size:clamp(34px,4.6vw,58px);line-height:1.03;letter-spacing:-1px;margin:16px 0 0;max-width:18ch;}
+  .band h2 em{font-style:italic;color:var(--sageSoft);}
+  .priv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:46px;}
+  .priv-grid .item{border-top:1px solid rgba(189,219,201,.28);padding-top:18px;}
+  .priv-grid h4{font-family:var(--sans);font-weight:500;font-size:15px;margin:0 0 7px;}
+  .priv-grid p{font-size:14px;line-height:1.6;color:rgba(251,247,238,.74);margin:0;}
+  @media(max-width:760px){.priv-grid{grid-template-columns:1fr;gap:22px;}}
+
+  /* Languages */
+  .langs{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px;}
+  .langs span{font-family:var(--mono);font-size:12px;letter-spacing:.5px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:9px 16px;}
+
+  /* FAQ */
+  .faq{margin-top:36px;border-top:1px solid var(--line);}
+  details{border-bottom:1px solid var(--line);}
+  summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 2px;font-family:var(--serif);font-style:italic;font-size:22px;letter-spacing:-0.3px;}
+  summary::-webkit-details-marker{display:none;}
+  summary .plus{flex:0 0 auto;width:22px;height:22px;position:relative;}
+  summary .plus::before,summary .plus::after{content:"";position:absolute;background:var(--forest);border-radius:2px;transition:transform .2s ease;}
+  summary .plus::before{top:10px;left:2px;right:2px;height:2px;}
+  summary .plus::after{left:10px;top:2px;bottom:2px;width:2px;}
+  details[open] summary .plus::after{transform:scaleY(0);}
+  details .body{padding:0 2px 24px;font-size:15px;color:var(--inkMid);line-height:1.65;max-width:70ch;}
+
+  /* Final CTA */
+  .final{text-align:center;padding:88px 0 70px;}
+  .final img.ic{width:74px;height:74px;border-radius:18px;margin:0 auto 24px;box-shadow:0 16px 36px -16px rgba(8,63,43,.5);}
+  .final h2{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,64px);line-height:1.0;letter-spacing:-1.2px;margin:0 auto;max-width:16ch;}
+  .final h2 em{font-style:italic;color:var(--forest);}
+  .final .cta-row{justify-content:center;}
+
+  /* Footer */
+  footer{border-top:1px solid var(--line);background:var(--paper);}
+  footer .wrap{display:flex;justify-content:space-between;align-items:flex-start;gap:30px;padding:46px 28px;flex-wrap:wrap;}
+  footer .fbrand{max-width:34ch;}
+  footer .fbrand p{font-size:13px;color:var(--inkSoft);line-height:1.6;margin:14px 0 0;}
+  .fcols{display:flex;gap:64px;flex-wrap:wrap;}
+  .fcol h5{font-family:var(--mono);font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--inkSoft);margin:0 0 14px;}
+  .fcol a{display:block;font-size:14px;color:var(--inkMid);text-decoration:none;margin-bottom:10px;}
+  .fcol a:hover{color:var(--ink);}
+  .legaline{border-top:1px solid var(--line);}
+  .legaline .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 28px;font-size:12.5px;color:var(--inkSoft);}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="index.html">
+      <img class="mark" src="assets/app-icon.png" alt="NutriHelp"/>
+      <span class="wordmark">nutrihelp<b>.</b></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn-primary" href="#get">Get the app</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow"><span class="dot"></span><span class="mono">On-device nutrition</span></span>
+      <h1>Follow the diet your <em>nutritionist</em> actually gave you.</h1>
+      <p class="lede">NutriHelp reads the printed plan from your dietitian — photos or a PDF — and turns it into a clean daily app. Today's meals, your week, body trends, grocery lists and reminders. Nothing to type.</p>
+      <div class="cta-row" id="get">
+        <a class="store" href="#get">
+          <svg width="20" height="24" viewBox="0 0 20 24" fill="currentColor" aria-hidden="true"><path d="M16.3 12.7c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.8-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8 1.5 0 2 .8 3.3.8 1.4 0 2.2-1.2 3.1-2.5.7-1 1-2 1-2-.1 0-2.5-1-2.5-3.8zM13.8 3.7c.7-.9 1.2-2 1-3.2-1 .1-2.2.7-2.9 1.5-.6.8-1.2 1.9-1 3 1.1.1 2.2-.5 2.9-1.3z"/></svg>
+          <span><span class="l1">Coming soon</span><span class="l2">App Store</span></span>
+        </a>
+        <a class="store" href="#get">
+          <svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M1 1.2 11.4 11 1 20.8c-.3-.2-.5-.6-.5-1.1V2.3c0-.5.2-.9.5-1.1z" fill="#34A853"/><path d="M14.8 7.5 11.4 11 1 1.2C1.3.9 1.8.9 2.3 1.2l12.5 6.3z" fill="#EA4335"/><path d="M14.8 14.5 2.3 20.8c-.5.3-1 .3-1.3 0L11.4 11l3.4 3.5z" fill="#FBBC04"/><path d="M19 10c.4.4.4 1.6 0 2l-4.2 2.5L11.4 11l3.4-3.5L19 10z" fill="#4285F4"/></svg>
+          <span><span class="l1">Coming soon</span><span class="l2">Google Play</span></span>
+        </a>
+      </div>
+      <div class="reassure">
+        <span><svg class="tick" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>No account needed</span>
+        <span><svg class="tick" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Works offline</span>
+        <span><svg class="tick" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Your data stays on your phone</span>
+      </div>
+    </div>
+
+    <div class="phone-stage">
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="notch"></div>
+          <div class="sbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+          <div class="scr">
+            <div class="top">
+              <span class="mono-mini">n</span>
+              <span class="crumb">NutriHelp · Day 3 of 7</span>
+            </div>
+            <h2>Wednesday.</h2>
+            <p class="sub">Two meals in. Lunch is up next at 13:00 — a salmon plate.</p>
+            <div class="eaten">
+              <div class="row">
+                <span class="big">514<small>kcal so far</small></span>
+                <span class="pct">24%</span>
+              </div>
+              <div class="bar"><i style="width:44%;background:var(--forest)"></i><i style="width:30%;background:var(--sage)"></i><i style="width:26%;background:var(--clay)"></i></div>
+              <div class="legend">
+                <span><i style="background:var(--forest)"></i>Protein 38g</span>
+                <span><i style="background:var(--sage)"></i>Carbs 19g</span>
+                <span><i style="background:var(--clay)"></i>Fat 40g</span>
+              </div>
+            </div>
+            <div class="next-label">— up next</div>
+            <div class="meal-hero">
+              <div class="t">13:00 · Pranzo</div>
+              <h3>Lunch</h3>
+              <p>Wild salmon · brown rice · steamed broccoli. Tap for substitutions.</p>
+            </div>
+            <div class="tabbar"><span class="on">Today</span><span>Week</span><span>You</span><span>Coach</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="mono">How it works</span>
+      <h2>Three steps from <em>paper</em> to a plan you live by.</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <h3>Scan it once</h3>
+        <p>Point your camera at the printed sheet, pick images from your library, or drop a PDF. NutriHelp reads every meal, food, quantity and substitution.</p>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h3>Review &amp; save</h3>
+        <p>It drafts a structured plan; you check it in the editor and save. Stored locally — no repeated scanning, no sign-up.</p>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h3>Follow each day</h3>
+        <p>Open the app to today's meals on a clean timeline, with macros, your week ahead, body trends and meal-anchored reminders.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="mono">What's inside</span>
+      <h2>Everything your printed plan can't do.</h2>
+      <p>Built around one job — helping you actually follow the diet your nutritionist designed — not another calorie tracker fighting for your attention.</p>
+    </div>
+    <div class="features">
+      <div class="feat span2">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h3l1-2h8l1 2h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+        <h3>Import from a photo or PDF</h3>
+        <p>A vision model reads your nutritionist's sheet — multi-page plans included — and extracts every meal, food, quantity and substitution into a structured plan you can edit.</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h3>Today</h3>
+        <p>The day as one timeline. Eaten meals recede, the next is pulled out, macros at a glance.</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></div>
+        <h3>Week</h3>
+        <p>The whole cycle as a spine — one row per day, today filled in, tap to expand meals.</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18V9M10 18V5M16 18v-6M21 18H3"/></svg></div>
+        <h3>You</h3>
+        <p>Weight and body measurements over time, plotted as clean trends with neutral deltas.</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14l-1 11H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></div>
+        <h3>Grocery list</h3>
+        <p>Every food across the cycle gathered into one list, quantities summed, items checked off.</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M10 8h4M10 12h4"/></svg></div>
+        <h3>Reminders</h3>
+        <p>Medications with meal-anchored daily reminders that follow your own meal-time windows.</p>
+      </div>
+      <div class="feat">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/></svg></div>
+        <h3>AI Coach</h3>
+        <p>Ask about your plan and get answers grounded in your real diet, profile and history.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRIVACY BAND -->
+<section class="band" id="privacy">
+  <div class="wrap">
+    <span class="mono">Privacy by design</span>
+    <h2>Your health data never <em>leaves your phone.</em></h2>
+    <div class="priv-grid">
+      <div class="item">
+        <h4>Stored on-device</h4>
+        <p>Diet plans, measurements and your profile live in a local database on your phone. There's no NutriHelp account and no NutriHelp server to hold them.</p>
+      </div>
+      <div class="item">
+        <h4>No tracking, no ads</h4>
+        <p>We don't run analytics, advertising SDKs, or third-party trackers. Nothing about how you use the app is sent to us.</p>
+      </div>
+      <div class="item">
+        <h4>You choose the AI</h4>
+        <p>AI features only run when you trigger them, sending the needed text to the provider you configure with your own key. We don't sit in the middle and don't retain your requests.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LANGUAGES -->
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="mono">Speaks your language</span>
+      <h2>Six languages, out of the box.</h2>
+      <p>The interface is fully localized; your diet's own wording is kept exactly as your nutritionist wrote it.</p>
+    </div>
+    <div class="langs">
+      <span>English</span><span>Italiano</span><span>Español</span><span>Français</span><span>Deutsch</span><span>Português</span>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="mono">Good to know</span>
+      <h2>Questions, answered.</h2>
+    </div>
+    <div class="faq">
+      <details open>
+        <summary>Do I need an account?<span class="plus"></span></summary>
+        <div class="body">No. NutriHelp works the moment you install it. Your plans and measurements are saved locally on your device — there's no sign-up, login, or cloud sync.</div>
+      </details>
+      <details>
+        <summary>Is this medical advice?<span class="plus"></span></summary>
+        <div class="body">No. NutriHelp is a tool for following the plan your nutritionist or dietitian gave you, and for asking general questions about it. It is not a substitute for professional medical or nutritional advice — always follow your own practitioner.</div>
+      </details>
+      <details>
+        <summary>How does the AI import work?<span class="plus"></span></summary>
+        <div class="body">When you scan a plan or use the coach, the relevant text or page images are sent to the AI provider you've configured — a local model on your own network, or your own OpenAI / Gemini key. The request runs once and the result is saved to your device. NutriHelp doesn't operate its own AI server.</div>
+      </details>
+      <details>
+        <summary>What kind of plans can it read?<span class="plus"></span></summary>
+        <div class="body">It's designed for the day-based printed plans nutritionists hand out — e.g. "Giorno 1–7" with meals, foods, quantities and substitutions. It handles multi-page plans and cycles longer than a week. You always review the draft before it's saved.</div>
+      </details>
+      <details>
+        <summary>Can I move a plan to another phone?<span class="plus"></span></summary>
+        <div class="body">Yes. Export any plan to a <code>.diet</code> file and share it via AirDrop, email, or Files. The receiving phone opens the file and the diet lands in its library — fully offline, no account.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="final">
+  <div class="wrap">
+    <img class="ic" src="assets/app-icon.png" alt="NutriHelp"/>
+    <h2>Put your plan in your <em>pocket.</em></h2>
+    <div class="cta-row">
+      <a class="store" href="#get">
+        <svg width="20" height="24" viewBox="0 0 20 24" fill="currentColor" aria-hidden="true"><path d="M16.3 12.7c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.8-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8 1.5 0 2 .8 3.3.8 1.4 0 2.2-1.2 3.1-2.5.7-1 1-2 1-2-.1 0-2.5-1-2.5-3.8zM13.8 3.7c.7-.9 1.2-2 1-3.2-1 .1-2.2.7-2.9 1.5-.6.8-1.2 1.9-1 3 1.1.1 2.2-.5 2.9-1.3z"/></svg>
+        <span><span class="l1">Coming soon</span><span class="l2">App Store</span></span>
+      </a>
+      <a class="store" href="#get">
+        <svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path d="M1 1.2 11.4 11 1 20.8c-.3-.2-.5-.6-.5-1.1V2.3c0-.5.2-.9.5-1.1z" fill="#34A853"/><path d="M14.8 7.5 11.4 11 1 1.2C1.3.9 1.8.9 2.3 1.2l12.5 6.3z" fill="#EA4335"/><path d="M14.8 14.5 2.3 20.8c-.5.3-1 .3-1.3 0L11.4 11l3.4 3.5z" fill="#FBBC04"/><path d="M19 10c.4.4.4 1.6 0 2l-4.2 2.5L11.4 11l3.4-3.5L19 10z" fill="#4285F4"/></svg>
+        <span><span class="l1">Coming soon</span><span class="l2">Google Play</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="fbrand">
+      <a class="brand" href="index.html">
+        <img class="mark" src="assets/app-icon.png" alt="NutriHelp"/>
+        <span class="wordmark">nutrihelp<b>.</b></span>
+      </a>
+      <p>A quiet app for following the diet your nutritionist gave you. On your device, in your hands.</p>
+    </div>
+    <div class="fcols">
+      <div class="fcol">
+        <h5>Product</h5>
+        <a href="#how">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div class="fcol">
+        <h5>Legal</h5>
+        <a href="legal.html">Privacy Policy</a>
+        <a href="legal.html#terms">Terms of Use</a>
+      </div>
+      <div class="fcol">
+        <h5>Contact</h5>
+        <a href="mailto:support@nutrihelp.app">support@nutrihelp.app</a>
+      </div>
+    </div>
+  </div>
+  <div class="legaline">
+    <div class="wrap">
+      <span>© 2026 NutriHelp. All rights reserved.</span>
+      <span>Made for people who'd rather not type their dinner.</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
